@@ -1,0 +1,28 @@
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.row select,
+.row input {
+  flex: 1;
+  min-width: 150px;
+  width: 0;
+}
+.row button {
+  white-space: nowrap;
+}
+.create {
+  color: var(--accent);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  align-self: flex-start;
+  min-height: 28px;
+  font-size: 0.85rem;
+}

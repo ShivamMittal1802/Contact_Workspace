@@ -1,0 +1,142 @@
+.avatar {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #ede8ff;
+  color: #6854bc;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+.avatar[data-color='1'] {
+  background: #e6f1fc;
+  color: #3476a9;
+}
+.avatar[data-color='2'] {
+  background: #e5f3ee;
+  color: #287b64;
+}
+.avatar[data-color='3'] {
+  background: #fbece2;
+  color: #a76536;
+}
+.avatar[data-color='4'] {
+  background: #f7e8ef;
+  color: #ab5279;
+}
+.avatarLarge {
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+  font-size: 1.3rem;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: #eeebfb;
+  color: #6851ae;
+  font-size: 0.875rem;
+  font-weight: 550;
+  line-height: 1.4;
+}
+.tag[data-color='1'] {
+  background: #e9f1fc;
+  color: #3c6f9e;
+}
+.tag[data-color='2'] {
+  background: #e7f4ee;
+  color: #287b59;
+}
+.tag[data-color='3'] {
+  background: #fff2df;
+  color: #9b6818;
+}
+.tag[data-color='4'] {
+  background: #fcebf0;
+  color: #a54a70;
+}
+.tag button {
+  display: inline-flex;
+  border: 0;
+  padding: 1px;
+  min-height: auto;
+  background: transparent;
+  color: inherit;
+}
+.feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  color: #9a3239;
+  background: #fff2f2;
+  border: 1px solid #f2d5d7;
+  border-radius: 9px;
+  font-size: 0.9rem;
+}
+.feedback > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.success {
+  background: #eff9f3;
+  color: #286c47;
+  border-color: #cfe9da;
+}
+.feedbackAction {
+  margin-top: 10px;
+}
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 85px 20px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.spin {
+  animation: rotate 1s linear infinite;
+}
+.dialog {
+  width: min(460px, calc(100% - 32px));
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 20px 80px #20203a33;
+}
+.dialog::backdrop {
+  background: #20203766;
+}
+.dialog h2 {
+  font-size: 1.25rem;
+  margin: 0 0 12px;
+}
+.dialog p {
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 26px;
+}
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+@keyframes rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}
