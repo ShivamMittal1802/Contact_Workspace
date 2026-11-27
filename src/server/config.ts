@@ -1,8 +1,11 @@
 import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import dotenv from 'dotenv';
 import { z } from 'zod';
 
-dotenv.config({ path: fileURLToPath(new URL('../../../.env', import.meta.url)), quiet: true });
+// Both src/server and the production bundle in dist/server are two levels below the root.
+export const projectRoot = fileURLToPath(new URL('../../', import.meta.url));
+dotenv.config({ path: resolve(projectRoot, '.env'), quiet: true });
 
 const environmentSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),

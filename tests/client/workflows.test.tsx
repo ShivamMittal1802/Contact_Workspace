@@ -2,9 +2,9 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
-import type { Contact, ContactList, Tag } from '@contact-workspace/shared';
-import { ContactListPage } from '../src/pages/ContactListPage';
-import { ContactDetailPage } from '../src/pages/ContactDetailPage';
+import type { Contact, ContactList, Tag } from '../../src/shared/index';
+import { ContactListPage } from '../../src/client/pages/ContactListPage';
+import { ContactDetailPage } from '../../src/client/pages/ContactDetailPage';
 
 const ava: Contact = {
   id: '000000000000000000000001',

@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { AlertCircle, CheckCircle2, LoaderCircle, X } from 'lucide-react';
-import type { Contact, Tag } from '@contact-workspace/shared';
+import type { Contact, Tag } from '../../shared/index';
 import styles from './Ui.module.css';
 
 export const fullName = (contact: Pick<Contact, 'firstName' | 'lastName'>) =>

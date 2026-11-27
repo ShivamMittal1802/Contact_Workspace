@@ -12,7 +12,7 @@ import {
   idSchema,
   tagCreateSchema,
   versionBodySchema,
-} from '@contact-workspace/shared';
+} from '../shared/index';
 import type { Database } from './database.js';
 import { ContactService } from './contact-service.js';
 import { AppError, errorHandler } from './errors.js';

@@ -1,6 +1,6 @@
 # Contact Workspace
 
-A focused CRM application for browsing, finding, and updating contacts, organizing them with tags, and reviewing their activity. Built with React, TypeScript, Express, and MongoDB.
+A focused CRM application for browsing, finding, and updating contacts, organizing them with tags, and reviewing their activity. Built with React, TypeScript, Express, and MongoDB as one Node.js project. A single production process serves both the frontend and `/api` routes on the same domain.
 
 ## Requirements
 
@@ -20,7 +20,7 @@ cp .env.example .env
 Choose one database option:
 
 - **Atlas:** replace `MONGODB_URI` in `.env` with your Atlas connection string. Create a database user and allow your development machine's IP in Atlas Network Access. Keep credentials out of Git.
-- **Local MongoDB:** with `mongod` installed, run `npm run db:local` in a separate terminal. This starts a single-node replica set on `127.0.0.1:27018`. The example environment already points to it. Set `MONGOD_BINARY` if the executable is not on your PATH. Data is retained in the ignored `.local/mongodb/` directory.
+- **Local MongoDB:** with `mongod` installed, run `npm run db:local` in a separate terminal. This starts a single-node replica set using the port and replica-set name in `.env`'s `MONGODB_URI` (by default `127.0.0.1:27018`). Set `MONGOD_BINARY` in `.env` if the executable is not on your PATH, for example `/opt/homebrew/bin/mongod`. Data is retained in the ignored `.local/mongodb/` directory; `MONGODB_DATA_DIR` can override that path. The helper supports unauthenticated local MongoDB; Atlas does not need this command.
 
 Then initialize demo data and start the application:
 
@@ -48,50 +48,62 @@ The seed creates **200 fictional contacts**, five tags, and initial tag activity
 | `npm run format:check` | Check formatting                                              |
 | `npm run format`       | Format source and documentation                               |
 
-For individual development processes: `npm run dev -w @contact-workspace/api` and `npm run dev -w @contact-workspace/web`.
+`npm run dev` starts Vite and Express together for frontend hot reload and API development. To run them individually, use `npm run dev:client` or `npm run dev:server`. Production uses one process through `npm start`.
 
 Tests use `mongodb-memory-server` with WiredTiger and a real replica set. They never connect to `MONGODB_URI`. On this project's original macOS environment they reuse `/opt/homebrew/bin/mongod` if present; elsewhere the test runner downloads a temporary MongoDB binary. An installed binary can be selected with `MONGOMS_SYSTEM_BINARY=/absolute/path/to/mongod npm test`.
 
 ## Environment
 
-The API and seed command read `.env` from the repository root. Environment variables supplied by a host take precedence.
+The API, seed command, Vite development server, and local MongoDB helper read `.env` from the repository root. Environment variables supplied by the shell or hosting service take precedence. Keep `.env` private; commit only the placeholder `.env.example`. Restart the relevant processes after changing their configuration. Leave `NODE_ENV` out of the shared file: the API defaults to development, and Vite selects the appropriate build mode. Set `NODE_ENV=production` in the deployment environment.
 
-| Variable           | Default / requirement                                        |
-| ------------------ | ------------------------------------------------------------ |
-| `MONGODB_URI`      | Required; Atlas or a transaction-capable replica set         |
-| `MONGODB_DATABASE` | `contact_workspace`                                          |
-| `PORT`             | `4000`                                                       |
-| `HOST`             | `127.0.0.1`; use `0.0.0.0` in a container or hosting service |
-| `NODE_ENV`         | `development`; use `production` when deployed                |
-| `CORS_ORIGIN`      | `http://localhost:5173`; exact allowed browser origin        |
-| `LOG_LEVEL`        | `info`; accepts standard Pino levels, including `silent`     |
+| Variable           | Default / requirement                                                         |
+| ------------------ | ----------------------------------------------------------------------------- |
+| `MONGODB_URI`      | Required; Atlas or a transaction-capable replica set                          |
+| `MONGODB_DATABASE` | `contact_workspace`                                                           |
+| `PORT`             | `4000`                                                                        |
+| `HOST`             | `127.0.0.1`; use `0.0.0.0` in a container or hosting service                  |
+| `WEB_HOST`         | `127.0.0.1`; Vite development server bind address                             |
+| `WEB_PORT`         | `5173`; Vite fails if this port is occupied                                   |
+| `API_PROXY_TARGET` | Optional development proxy override; otherwise derived from `HOST` and `PORT` |
+| `MONGODB_DATA_DIR` | `.local/mongodb`, relative to the repository root; local helper only          |
+| `MONGOD_BINARY`    | `mongod`; local helper executable or absolute path                            |
+| `NODE_ENV`         | `development`; use `production` when deployed                                 |
+| `CORS_ORIGIN`      | `http://localhost:5173`; exact allowed browser origin                         |
+| `LOG_LEVEL`        | `info`; accepts standard Pino levels, including `silent`                      |
 
-If you change the development API port, also update the proxy target in `apps/web/vite.config.ts`. The frontend always uses relative `/api` URLs, so the production build needs no embedded database credentials or API URL.
+Changing `PORT` in `.env` updates both the API listener and Vite's proxy target. Set `API_PROXY_TARGET` only when using a separately hosted development API. If you change the frontend origin, update `CORS_ORIGIN` to match. Vite also supports its standard mode-specific environment files. Only `VITE_*` values are exposed to browser code; never use that prefix for secrets. The frontend uses relative `/api` URLs, so the production build needs no embedded database credentials or API URL.
 
 ## Architecture
 
 ```text
-apps/
-  api/
-    src/
-      app.ts               HTTP routes, middleware, and application factory
-      config.ts            Environment loading and validation
-      contact-service.ts   Contact queries and transactional business rules
-      database.ts          Typed documents, indexes, and transaction boundary
-      errors.ts            Consistent public error responses
-      index.ts             Connection lifecycle and HTTP server
-      seed.ts              Deterministic fictional demo data
-    tests/                 Integration tests against a real replica set
-  web/
-    src/
-      components/          Shared accessible controls and tag picker
-      pages/               Contact directory and contact detail screens
-      api.ts               Typed HTTP client and API errors
-      hooks.ts             Abortable resource loading
-packages/
-  shared/src/index.ts      Request schemas, DTOs, and shared constraints
+src/
+  server/
+    app.ts                 HTTP routes, middleware, and application factory
+    config.ts              Root environment loading and validation
+    contact-service.ts     Contact queries and transactional business rules
+    database.ts            Typed documents, indexes, and transaction boundary
+    errors.ts              Consistent public error responses
+    index.ts               Connection lifecycle and single HTTP server
+    seed.ts                Deterministic fictional demo data
+  client/
+    components/            Accessible controls and tag picker
+    pages/                 Contact directory and contact detail screens
+    api.ts                 Typed HTTP client and API errors
+    hooks.ts               Abortable resource loading
+  shared/index.ts          Request schemas, DTOs, and shared constraints
+tests/
+  server/                  Integration tests against a real replica set
+  client/                  Interaction and development configuration tests
 scripts/
   local-database.mjs       Local replica set lifecycle helper
+  build-server.mjs         Production server bundler
+dist/                      Generated, ignored build output
+  client/                  Compiled React application and static assets
+  server/index.js          Production Node.js entrypoint
+package.json               Single dependency manifest and application commands
+vite.config.ts             Frontend build and development proxy
+vitest.config.ts           Unified test runner
+vercel.json                Explicit Container deployment preset
 ```
 
 The HTTP layer parses untrusted input with strict Zod schemas before invoking the service. The service owns business rules and database transactions. Shared schemas keep frontend and backend validation consistent, while the backend and unique indexes remain authoritative. The API exposes explicit DTOs rather than database documents. CSS Modules keep component styles local.
@@ -178,11 +190,13 @@ npm run verify
 npm start
 ```
 
-After building, Express serves `apps/web/dist` and handles browser routes, so one Node service can host the whole application. Atlas supplies persistence independently of the application filesystem. For a Node host, use the repository root, build with `npm ci --include=dev && npm run build`, start with `npm start`, and set `HOST=0.0.0.0`, `NODE_ENV=production`, `MONGODB_URI`, `MONGODB_DATABASE`, and `CORS_ORIGIN` to the deployed origin. Let the host supply `PORT`. Use `/api/health` for readiness. Seed the selected Atlas database once through a trusted terminal with the same environment.
+`npm run build` compiles React into `dist/client` and bundles Express into `dist/server/index.js`. `npm start` runs that server, which serves the static assets, handles browser routes such as `/contacts/:id`, and handles `/api` requests. Atlas supplies persistence independently of the application filesystem. For a Node host, use the repository root, build with `npm ci --include=dev && npm run build`, start with `npm start`, and set `HOST=0.0.0.0`, `NODE_ENV=production`, `MONGODB_URI`, `MONGODB_DATABASE`, and `CORS_ORIGIN` to the deployed origin. Let the host supply `PORT`. Use `/api/health` for readiness. Seed the selected Atlas database once through a trusted terminal with the same environment.
 
 A `Dockerfile` is also provided. Build with `docker build -t contact-workspace .`, then run with `docker run --env-file .env -e HOST=0.0.0.0 -e NODE_ENV=production -p 4000:4000 contact-workspace`. A local replica-set URI pointing to `127.0.0.1` does not refer to the host from inside a container; use Atlas for this example.
 
 Deployment and GitHub publication are separate follow-up steps. No hosting account or Atlas credentials are included in this repository.
+
+For Vercel, import the repository root as one **Container** project. `vercel.json` explicitly selects that preset, and the root Dockerfile builds and starts the complete application. Keep container build/start settings at their defaults. Set `PORT=4000` in Vercel so its container routing matches the app, `HOST=0.0.0.0`, `MONGODB_URI` to the Atlas connection string, `MONGODB_DATABASE=contact_workspace`, and `CORS_ORIGIN` to the final HTTPS application origin. `LOG_LEVEL=info` is optional, and the Dockerfile already sets `NODE_ENV=production`. Development-only Vite and local MongoDB settings are unnecessary in production. Container Runtime is currently in Beta; see [Vercel's Container Runtime documentation](https://vercel.com/docs/functions/runtimes/container). After deployment, verify `/api/health`, `/contacts`, and direct loading of a contact detail URL.
 
 ## Scale considerations and limitations
 

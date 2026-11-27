@@ -19,7 +19,7 @@ import {
   type Contact,
   type EditableField,
   type Tag,
-} from '@contact-workspace/shared';
+} from '../../shared/index';
 import { api, ApiError, type ActivityResponse } from '../api';
 import { useResource } from '../hooks';
 import {

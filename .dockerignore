@@ -7,4 +7,5 @@ node_modules
 .local
 coverage
 tmp
+output
 *.log

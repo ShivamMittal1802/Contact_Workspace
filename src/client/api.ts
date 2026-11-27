@@ -6,7 +6,7 @@ import type {
   ContactList,
   ContactUpdate,
   Tag,
-} from '@contact-workspace/shared';
+} from '../shared/index';
 
 export class ApiError extends Error {
   constructor(

@@ -1,9 +1,9 @@
 import { existsSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import { MongoClient } from 'mongodb';
 import pino from 'pino';
 import { createApp } from './app.js';
-import { readConfig } from './config.js';
+import { projectRoot, readConfig } from './config.js';
 import { createDatabase, initializeDatabase } from './database.js';
 
 const config = readConfig();
@@ -17,7 +17,7 @@ try {
   await client.connect();
   const database = createDatabase(client, config.MONGODB_DATABASE);
   await initializeDatabase(database);
-  const webDirectory = fileURLToPath(new URL('../../web/dist/', import.meta.url));
+  const webDirectory = resolve(projectRoot, 'dist/client');
   const app = createApp({
     database,
     logger,

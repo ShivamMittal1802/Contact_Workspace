@@ -1,5 +1,5 @@
 import { MongoClient, type ObjectId, type ClientSession } from 'mongodb';
-import type { Activity, ContactFields, FieldChange } from '@contact-workspace/shared';
+import type { Activity, ContactFields, FieldChange } from '../shared/index';
 
 export interface ContactDocument extends ContactFields {
   _id: ObjectId;

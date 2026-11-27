@@ -1,13 +1,17 @@
+// @vitest-environment node
 import { existsSync } from 'node:fs';
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { MongoMemoryReplSet } from 'mongodb-memory-server';
 import { MongoClient, ObjectId } from 'mongodb';
 import request from 'supertest';
 import pino from 'pino';
 import type { Express } from 'express';
-import { createApp } from '../src/app.js';
-import { createDatabase, initializeDatabase, type Database } from '../src/database.js';
-import { contactStorageFields } from '../src/contact-service.js';
+import { createApp } from '../../src/server/app.js';
+import { createDatabase, initializeDatabase, type Database } from '../../src/server/database.js';
+import { contactStorageFields } from '../../src/server/contact-service.js';
 
 let replica: MongoMemoryReplSet;
 let client: MongoClient;
@@ -207,6 +211,36 @@ describe('contact integrity and activity', () => {
 });
 
 describe('backend directory queries', () => {
+  it('serves frontend assets and contact deep links while preserving API errors', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'contact-workspace-static-'));
+    try {
+      const html = '<!doctype html><html><body>Contact Workspace SPA</body></html>';
+      await mkdir(join(directory, 'assets'));
+      await writeFile(join(directory, 'index.html'), html);
+      await writeFile(join(directory, 'assets', 'app.css'), 'body { color: purple; }');
+      const productionApp = createApp({
+        database,
+        logger: pino({ level: 'silent' }),
+        corsOrigin: 'https://contacts.example.com',
+        staticDirectory: directory,
+      });
+      for (const path of ['/', '/contacts', '/contacts/000000000000000000000000']) {
+        const response = await request(productionApp).get(path).expect(200);
+        expect(response.headers['content-type']).toContain('text/html');
+        expect(response.text).toBe(html);
+      }
+      const asset = await request(productionApp).get('/assets/app.css').expect(200);
+      expect(asset.headers['content-type']).toContain('text/css');
+      expect(asset.text).toBe('body { color: purple; }');
+      const missing = await request(productionApp).get('/api/missing').expect(404);
+      expect(missing.body.error.code).toBe('ROUTE_NOT_FOUND');
+      const contacts = await request(productionApp).get('/api/contacts').expect(200);
+      expect(contacts.body.data).toEqual([]);
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+
   it('supports partial names, full names, email, normalized phones, and literal regex characters', async () => {
     await contact({
       firstName: 'Amelia',

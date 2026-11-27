@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Plus, Tag as TagIcon } from 'lucide-react';
-import { tagCreateSchema, type Tag } from '@contact-workspace/shared';
+import { tagCreateSchema, type Tag } from '../../shared/index';
 import { errorMessage } from './Ui';
 import styles from './TagPicker.module.css';
 

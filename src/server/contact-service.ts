@@ -12,7 +12,7 @@ import {
   type ContactUpdate,
   type FieldChange,
   type Tag,
-} from '@contact-workspace/shared';
+} from '../shared/index';
 import { type ContactDocument, type Database, type TagDocument, transaction } from './database.js';
 import { AppError } from './errors.js';
 

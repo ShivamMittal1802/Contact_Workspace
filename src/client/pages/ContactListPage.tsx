@@ -17,7 +17,7 @@ import {
   type ContactList,
   type ContactSort,
   type Tag,
-} from '@contact-workspace/shared';
+} from '../../shared/index';
 import { api, ApiError } from '../api';
 import { useResource } from '../hooks';
 import {

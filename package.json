@@ -3,20 +3,18 @@
   "version": "1.0.0",
   "private": true,
   "description": "A focused CRM workspace for managing contacts, tags, and activity.",
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
   "engines": {
     "node": ">=20.19.0"
   },
   "scripts": {
-    "dev": "concurrently --kill-others -n api,web -c blue,magenta \"npm run dev -w @contact-workspace/api\" \"npm run dev -w @contact-workspace/web\"",
-    "build": "npm run build -w @contact-workspace/web && npm run build -w @contact-workspace/api",
-    "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present",
-    "start": "npm run start -w @contact-workspace/api",
-    "seed": "npm run seed -w @contact-workspace/api",
+    "dev": "concurrently --kill-others -n server,client -c blue,magenta \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:server": "tsx watch src/server/index.ts",
+    "dev:client": "vite",
+    "build": "npm run typecheck && vite build && node scripts/build-server.mjs",
+    "typecheck": "tsc -p tsconfig.server.json && tsc -p tsconfig.client.json",
+    "test": "vitest run",
+    "start": "node dist/server/index.js",
+    "seed": "tsx src/server/seed.ts",
     "db:local": "node scripts/local-database.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -26,9 +24,39 @@
     "esbuild": "^0.28.1"
   },
   "devDependencies": {
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.5",
+    "@types/node": "^22.19.0",
+    "@types/react": "^19.2.5",
+    "@types/react-dom": "^19.2.3",
+    "@types/supertest": "^6.0.3",
+    "@vitejs/plugin-react": "^5.1.1",
     "concurrently": "^9.2.1",
     "esbuild": "^0.28.1",
+    "jsdom": "^26.1.0",
+    "mongodb-memory-server": "^10.3.0",
     "prettier": "^3.6.2",
-    "typescript": "^5.9.3"
+    "supertest": "^7.1.4",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.2",
+    "vitest": "^4.1.12"
+  },
+  "type": "module",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "helmet": "^8.1.0",
+    "lucide-react": "^0.468.0",
+    "mongodb": "^6.20.0",
+    "pino": "^9.14.0",
+    "pino-http": "^10.5.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router-dom": "^7.9.6",
+    "zod": "^4.1.12"
   }
 }
